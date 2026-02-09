@@ -249,6 +249,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         ),
                       ],
                     ),
+                
                   Text(
                     product.name ?? "",
                     style: TextStyle(
