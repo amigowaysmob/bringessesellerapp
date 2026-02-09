@@ -25,6 +25,7 @@ import 'package:bringessesellerapp/presentation/screen/shop/bloc/store_upload_cu
 import 'package:bringessesellerapp/presentation/screen/shop/bloc/store_upload_state.dart';
 import 'package:bringessesellerapp/presentation/screen/shop/bloc/update_store_cubit.dart';
 import 'package:bringessesellerapp/presentation/screen/shop/bloc/update_store_state.dart';
+import 'package:bringessesellerapp/presentation/service/loaction_permission_service.dart';
 import 'package:bringessesellerapp/presentation/widget/custom_card.dart';
 import 'package:bringessesellerapp/presentation/widget/custome_appbar.dart';
 import 'package:bringessesellerapp/presentation/widget/custome_button.dart';
@@ -49,6 +50,7 @@ import 'package:hypersdkflutter/hypersdkflutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -69,7 +71,10 @@ class _ShopScreenState extends State<ShopScreen> {
     sharedPreferenceHelper.init();
     _loadShop();
     _loadShopdata();
-    locationPermission();
+     WidgetsBinding.instance.addPostFrameCallback((_) {
+      LocationPermissionService.handleLocationPermission(context);
+    });
+   // locationPermission();
     super.initState();
   }
 
@@ -110,10 +115,66 @@ class _ShopScreenState extends State<ShopScreen> {
       documents.removeAt(index);
     });
   }
+  //   void _showLocationPermissionDialog() {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) {
+  //       return AlertDialog(
+  //         title: Text("Allow Location Access"),
+  //         content: Text("We need your location to find  shops."),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.pop(context),
+  //             child: Text("Not Now"),
+  //           ),
+  //           TextButton(
+  //             onPressed: () async {
+  //               Navigator.pop(context);
+  //               await _askLocationPermission();
+  //             },
+  //             child: Text("Allow"),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
 
+Future<void> askLocationPermission() async {
+  final status = await Permission.locationWhenInUse.request();
+
+  if (status.isPermanentlyDenied) {
+    showLocationSettingsInfo();
+  }
+}
+
+void showLocationSettingsInfo() {
+  showDialog(
+    context: context,
+    barrierDismissible: true,
+    builder: (_) => AlertDialog(
+      title: Text("Location Required"),
+      content: Text(
+        "This feature needs location access to work. "
+        "You can enable it anytime from Settings.",
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            openAppSettings();
+          },
+          child: Text("Open Settings"),
+        ),
+      ],
+    ),
+  );
+}
   locationPermission() async {
+    print("sldjhfjsd");
     bool granted = await LocationPermissionHelper.isLocationGranted();
+    print("sldjgcbs$granted");
     if (!granted) {
+      print("slkjdbcgkhsd");
       await LocationPermissionHelper.requestLocationPermission();
     }
   }
@@ -1544,6 +1605,7 @@ class _ShopScreenState extends State<ShopScreen> {
               SizedBox(height: 20.h),
               Divider(color: Colors.grey.shade300),
               SizedBox(height: 20.h),
+              if(Platform.isAndroid)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

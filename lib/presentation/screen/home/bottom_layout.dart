@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bringessesellerapp/config/constant/sharedpreference_helper.dart';
 import 'package:bringessesellerapp/presentation/screen/home/dashboard_screen.dart';
 import 'package:bringessesellerapp/presentation/screen/home/notfication_screen.dart';
@@ -6,7 +8,6 @@ import 'package:bringessesellerapp/presentation/screen/home/promotion.dart';
 import 'package:bringessesellerapp/presentation/screen/home/shop_screen.dart';
 import 'package:bringessesellerapp/presentation/screen/profile/bloc/view_profile_cubit.dart';
 import 'package:bringessesellerapp/presentation/screen/profile/bloc/view_profile_state.dart';
-
 import 'package:bringessesellerapp/utils/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,9 +26,9 @@ class BottomNavBar extends StatefulWidget {
 
 class _BottomNavBarState extends State<BottomNavBar> {
   int _selectedIndex = 0;
-
-
   late SharedPreferenceHelper sharedPreferenceHelper;
+  String? paymentStatus;
+
   @override
   void initState() {
     sharedPreferenceHelper = SharedPreferenceHelper();
@@ -36,17 +37,102 @@ class _BottomNavBarState extends State<BottomNavBar> {
     super.initState();
   }
 
-  final List<String> _routes = [
-    '/dashboard',
-    '/promotion',
-    '/orders',
-    '/notification',
-    '/store',
-  ];
+  // routes list (dynamic)
+  List<String> get _routes {
+    return [
+      '/dashboard',
+      if (Platform.isAndroid) '/promotion',
+      '/orders',
+      '/notification',
+      '/store',
+    ];
+  }
+
+  // nav items list (dynamic)
+  List<BottomNavigationBarItem> _navItems() {
+    List<BottomNavigationBarItem> items = [
+      BottomNavigationBarItem(
+        icon: Image.asset(
+          'assets/icons/dashboards.png',
+          height: 20.h,
+          color: AppTheme.graycolor,
+        ),
+        activeIcon: Image.asset(
+          'assets/icons/dashboards (1).png',
+          height: 20.h,
+          color: AppTheme.primaryColor,
+        ),
+        label: 'Dashboard',
+      ),
+    ];
+
+    if (Platform.isAndroid) {
+      items.add(
+        BottomNavigationBarItem(
+          icon: Image.asset(
+            'assets/icons/promotion.png',
+            height: 22.h,
+            color: AppTheme.graycolor,
+          ),
+          activeIcon: Image.asset(
+            'assets/icons/marketing (1).png',
+            height: 22.h,
+            color: AppTheme.primaryColor,
+          ),
+          label: 'Promotion',
+        ),
+      );
+    }
+
+    items.addAll([
+      BottomNavigationBarItem(
+        icon: Image.asset(
+          'assets/icons/box.png',
+          height: 22.h,
+          color: paymentStatus != 'true'
+              ? AppTheme.graycolor.withOpacity(0.5)
+              : AppTheme.graycolor,
+        ),
+        activeIcon: Image.asset(
+          height: 18.h,
+          'assets/icons/box (1).png',
+          color: paymentStatus != 'true'
+              ? AppTheme.graycolor.withOpacity(0.5)
+              : AppTheme.primaryColor,
+        ),
+        label: 'Order',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.notifications_none, size: 25.sp),
+        activeIcon: Icon(Icons.notifications, size: 25.sp),
+        label: 'Notification',
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(
+          Icons.store_outlined,
+          color: paymentStatus != 'true'
+              ? AppTheme.graycolor.withOpacity(0.5)
+              : null,
+        ),
+        activeIcon: Icon(
+          Icons.store,
+          color: paymentStatus != 'true'
+              ? AppTheme.graycolor.withOpacity(0.5)
+              : null,
+        ),
+        label: 'Store',
+      ),
+    ]);
+
+    return items;
+  }
 
   void _onItemTapped(int index, BuildContext context) {
+    // Payment restricted pages:
+    // Orders = '/orders'
+    // Store = '/store'
     if (paymentStatus != 'true') {
-      if (index == 2 || index == 4) {
+      if (_routes[index] == '/orders' || _routes[index] == '/store') {
         Fluttertoast.showToast(
           msg: "Add payment to activate your account",
           backgroundColor: Colors.white,
@@ -61,7 +147,31 @@ class _BottomNavBarState extends State<BottomNavBar> {
     context.go(_routes[index]);
   }
 
-  String? paymentStatus;
+  Widget _getBody() {
+    String route = _routes[_selectedIndex];
+
+    // Restricted pages
+    if (paymentStatus != 'true' &&
+        (route == '/orders' || route == '/store')) {
+      return const DashboardScreen();
+    }
+
+    switch (route) {
+      case '/dashboard':
+        return const DashboardScreen();
+      case '/promotion':
+        return const PromotionScreen();
+      case '/orders':
+        return const OrderScreen();
+      case '/notification':
+        return const NotficationScreen();
+      case '/store':
+        return const ShopScreen();
+      default:
+        return const DashboardScreen();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,12 +180,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
           if (state.networkStatusEnum == NetworkStatusEnum.loaded) {
             if (state.viewProfile.status == 'true') {
               paymentStatus = state.viewProfile.result!.paymentStatus;
-            } else {}
-          } else if (state.networkStatusEnum == NetworkStatusEnum.failed) {
-            // ToastWidget(
-            //   message: "Network error while updating profile",
-            //   color: Colors.red,
-            // ).build(context);
+            }
           }
         },
         builder: (context, state) {
@@ -104,103 +209,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
           showUnselectedLabels: false,
           selectedItemColor: AppTheme.primaryColor,
           unselectedItemColor: AppTheme.graycolor,
-          items: [
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/icons/dashboards.png',
-                height: 20.h,
-                color: AppTheme.graycolor,
-              ),
-              activeIcon: Image.asset(
-                'assets/icons/dashboards (1).png',
-                height: 20.h,
-                color: AppTheme.primaryColor,
-              ),
-              label: 'Dashboard',
-            ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/icons/promotion.png',
-                height: 22.h,
-                color: AppTheme.graycolor,
-              ),
-              activeIcon: Image.asset(
-                'assets/icons/marketing (1).png',
-                height: 22.h,
-                color: AppTheme.primaryColor,
-              ),
-              label: 'Promotion',
-            ),
-            BottomNavigationBarItem(
-              icon: Image.asset(
-                'assets/icons/box.png',
-                height: 22.h,
-                color: paymentStatus != 'true'
-                    ? AppTheme.graycolor.withOpacity(0.5)
-                    : AppTheme.graycolor,
-              ),
-              activeIcon: Image.asset(
-                height: 18.h,
-                'assets/icons/box (1).png',
-                color: paymentStatus != 'true'
-                    ? AppTheme.graycolor.withOpacity(0.5)
-                    : AppTheme.primaryColor,
-              ),
-              label: 'Order',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.notifications_none,
-                size: 25.sp,
-              ),
-              activeIcon: Icon(
-                Icons.notifications,
-                size: 25.sp,
-              ),
-              label: 'Notification',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(
-                Icons.store_outlined,
-                color: paymentStatus != 'true'
-                    ? AppTheme.graycolor.withOpacity(0.5)
-                    : null,
-              ),
-              activeIcon: Icon(
-                Icons.store,
-                color: paymentStatus != 'true'
-                    ? AppTheme.graycolor.withOpacity(0.5)
-                    : null,
-              ),
-              label: 'Store',
-            ),
-          ],
+          items: _navItems(),
         ),
       ),
     );
-  }
-
-  Widget _getBody() {
-    // Check if current page is restricted and payment status is not verified
-    if (paymentStatus != 'true' &&
-        (_selectedIndex == 2 || _selectedIndex == 4)) {
-      // Show dashboard instead of restricted pages (Orders and Shop/Store)
-      return const DashboardScreen();
-    }
-
-    switch (_selectedIndex) {
-      case 0:
-        return const DashboardScreen();
-      case 1:
-        return const PromotionScreen();
-      case 2:
-        return const OrderScreen();
-      case 3:
-        return const NotficationScreen();
-      case 4:
-        return const ShopScreen();
-      default:
-        return const DashboardScreen();
-    }
   }
 }

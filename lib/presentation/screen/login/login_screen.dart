@@ -7,6 +7,7 @@ import 'package:bringessesellerapp/config/themes.dart';
 import 'package:bringessesellerapp/model/request/login_req_model.dart';
 import 'package:bringessesellerapp/presentation/screen/login/bloc/login_cubit.dart';
 import 'package:bringessesellerapp/presentation/screen/login/bloc/login_state.dart';
+import 'package:bringessesellerapp/presentation/service/notification_service.dart';
 import 'package:bringessesellerapp/presentation/widget/custome_appbar.dart';
 import 'package:bringessesellerapp/presentation/widget/custome_button.dart';
 import 'package:bringessesellerapp/presentation/widget/custome_textfeild.dart';
@@ -66,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
       deviceId = "unknown_device";
     }
 
-    String? fcmToken = await FirebaseMessaging.instance.getToken();
+    String? fcmToken  = await NotificationService().getToken();
 
     return {
       "deviceId": deviceId,
@@ -80,157 +81,159 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     return Scaffold(
         appBar: const CustomAppBar(title: "Login"),
-        body: BlocConsumer<LoginCubit, LoginState>(
-          listener: (context, state) async {
-            if (state.networkStatusEnum == NetworkStatusEnum.loaded &&
-                state.login.status == 'true') {
-              ///  log("sdkfnsj${state.login.result.}");
-              sharedPreferenceHelper.saveSellerId(state.login.result?.sellerId);
-              sharedPreferenceHelper.saveToken(state.login.result!.accessToken);
-              sharedPreferenceHelper
-                  .saveRefreshToken(state.login.result!.refreshToken);
-              sharedPreferenceHelper.saveStoreId(state.login.result!.storeId);
-              sharedPreferenceHelper
-                  .saveCategoryId(state.login.result!.categoryId);
-              String sellerId = sharedPreferenceHelper.getSellerId;
-
-              print('user id----${sellerId}');
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setBool('login_seen', true);
-              await prefs.setBool('onboard_seen', true);
-              Fluttertoast.showToast(
-                msg: state.login.message ?? "Successfully login",
-                toastLength: Toast.LENGTH_SHORT,
+        body: SingleChildScrollView(
+          child: BlocConsumer<LoginCubit, LoginState>(
+            listener: (context, state) async {
+              if (state.networkStatusEnum == NetworkStatusEnum.loaded &&
+                  state.login.status == 'true') {
+                ///  log("sdkfnsj${state.login.result.}");
+                sharedPreferenceHelper.saveSellerId(state.login.result?.sellerId);
+                sharedPreferenceHelper.saveToken(state.login.result!.accessToken);
+                sharedPreferenceHelper
+                    .saveRefreshToken(state.login.result!.refreshToken);
+                sharedPreferenceHelper.saveStoreId(state.login.result!.storeId);
+                sharedPreferenceHelper
+                    .saveCategoryId(state.login.result!.categoryId);
+                String sellerId = sharedPreferenceHelper.getSellerId;
+          
+                print('user id----${sellerId}');
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setBool('login_seen', true);
+                await prefs.setBool('onboard_seen', true);
+                Fluttertoast.showToast(
+                  msg: state.login.message ?? "Successfully login",
+                  toastLength: Toast.LENGTH_SHORT,
+                );
+          
+                context.go('/dashboard');
+              } else if (state.networkStatusEnum == NetworkStatusEnum.loaded &&
+                  state.login.status != 'true') {
+                print("aldn");
+                SnackBar(content: Text("${state.login.message}"));
+              } else if (state.networkStatusEnum == NetworkStatusEnum.failed &&
+                  state.login.status == 'true') {
+                print("daflhnjldf");
+              } else if (state.networkStatusEnum == NetworkStatusEnum.failed &&
+                  state.login.status == "false") {
+                Fluttertoast.showToast(
+                  msg: state.login.message ?? "",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                );
+              } else if (state.networkStatusEnum == NetworkStatusEnum.loading) {
+                log("${state.login}");
+                // Fluttertoast.showToast(
+                //   msg: "ConnectionTimeout",
+                //   backgroundColor: Colors.green,
+                //   textColor: Colors.white,
+                //   toastLength: Toast.LENGTH_SHORT,
+                // );
+              }
+            },
+            builder: (context, state) {
+              return Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(15.r),
+                      margin: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10.r),
+                        color: theme.cardColor,
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.highlightColor,
+                            blurRadius: 1,
+                            spreadRadius: 0,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SubTitleText(title: "Email"),
+                          CustomTextField(
+                            controller: _emailController,
+                            hintText: "Enter your Email",
+                            keyboardType: TextInputType.emailAddress,
+                            prefixIcon: Icons.email_outlined,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Email is required";
+                              } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+')
+                                  .hasMatch(value)) {
+                                return "Enter a valid email address";
+                              }
+                              return null;
+                            },
+                          ),
+                          vericalSpaceSmall,
+                          const SubTitleText(title: "Password"),
+                          CustomTextField(
+                            controller: _passwordController,
+                            hintText: "Enter your Password",
+                            // labelText: "Password",
+                            isPassword: true,
+                            prefixIcon: Icons.lock_outline,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Password is required";
+                              } else if (value.length < 6) {
+                                return "Password must be at least 6 characters";
+                              }
+                              return null;
+                            },
+                          ),
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              SubTitleText(
+                                title: "Forgot password?",
+                                textColor: AppTheme.primaryColor,
+                              ),
+                            ],
+                          ),
+                          verticalSpaceDynamic(180.w),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              RichText(
+                                text: TextSpan(children: [
+                                  TextSpan(
+                                      text: "Haven't an account? ",
+                                      style: theme.textTheme.titleMedium!
+                                          .copyWith(fontSize: 16.sp)),
+                                  TextSpan(
+                                    text: 'Signup',
+                                    style: theme.textTheme.titleMedium!.copyWith(
+                                      fontSize: 16.sp,
+                                      color: AppTheme.primaryColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        context.push('/register', extra: {
+                                          'refcode': '',
+                                        });
+                                      },
+                                  )
+                                ]),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
               );
-
-              context.go('/dashboard');
-            } else if (state.networkStatusEnum == NetworkStatusEnum.loaded &&
-                state.login.status != 'true') {
-              print("aldn");
-              SnackBar(content: Text("${state.login.message}"));
-            } else if (state.networkStatusEnum == NetworkStatusEnum.failed &&
-                state.login.status == 'true') {
-              print("daflhnjldf");
-            } else if (state.networkStatusEnum == NetworkStatusEnum.failed &&
-                state.login.status == "false") {
-              Fluttertoast.showToast(
-                msg: state.login.message ?? "",
-                toastLength: Toast.LENGTH_SHORT,
-                gravity: ToastGravity.BOTTOM,
-              );
-            } else if (state.networkStatusEnum == NetworkStatusEnum.loading) {
-              log("${state.login}");
-              // Fluttertoast.showToast(
-              //   msg: "ConnectionTimeout",
-              //   backgroundColor: Colors.green,
-              //   textColor: Colors.white,
-              //   toastLength: Toast.LENGTH_SHORT,
-              // );
-            }
-          },
-          builder: (context, state) {
-            return Form(
-              key: _formKey,
-              child: Column(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(15.r),
-                    margin: EdgeInsets.all(8.w),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10.r),
-                      color: theme.cardColor,
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.highlightColor,
-                          blurRadius: 1,
-                          spreadRadius: 0,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SubTitleText(title: "Email"),
-                        CustomTextField(
-                          controller: _emailController,
-                          hintText: "Enter your Email",
-                          keyboardType: TextInputType.emailAddress,
-                          prefixIcon: Icons.email_outlined,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return "Email is required";
-                            } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+')
-                                .hasMatch(value)) {
-                              return "Enter a valid email address";
-                            }
-                            return null;
-                          },
-                        ),
-                        vericalSpaceSmall,
-                        const SubTitleText(title: "Password"),
-                        CustomTextField(
-                          controller: _passwordController,
-                          hintText: "Enter your Password",
-                          // labelText: "Password",
-                          isPassword: true,
-                          prefixIcon: Icons.lock_outline,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return "Password is required";
-                            } else if (value.length < 6) {
-                              return "Password must be at least 6 characters";
-                            }
-                            return null;
-                          },
-                        ),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            SubTitleText(
-                              title: "Forgot password?",
-                              textColor: AppTheme.primaryColor,
-                            ),
-                          ],
-                        ),
-                        verticalSpaceDynamic(180.w),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            RichText(
-                              text: TextSpan(children: [
-                                TextSpan(
-                                    text: "Haven't an account? ",
-                                    style: theme.textTheme.titleMedium!
-                                        .copyWith(fontSize: 16.sp)),
-                                TextSpan(
-                                  text: 'Signup',
-                                  style: theme.textTheme.titleMedium!.copyWith(
-                                    fontSize: 16.sp,
-                                    color: AppTheme.primaryColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () {
-                                      context.push('/register', extra: {
-                                        'refcode': '',
-                                      });
-                                    },
-                                )
-                              ]),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-            );
-          },
+            },
+          ),
         ),
         bottomNavigationBar: SafeArea(
           bottom: true,
@@ -255,6 +258,7 @@ class _LoginScreenState extends State<LoginScreen> {
               icon: Icons.arrow_forward_ios_rounded,
             ),
           ),
-        ));
+        )
+        );
   }
 }

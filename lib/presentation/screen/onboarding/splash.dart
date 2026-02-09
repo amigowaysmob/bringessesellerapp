@@ -1,11 +1,12 @@
 import 'dart:async';
+import 'package:android_play_install_referrer/android_play_install_referrer.dart';
 import 'package:bringessesellerapp/config/constant/sharedpreference_helper.dart';
 import 'package:bringessesellerapp/presentation/widget/custome_button.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:play_install_referrer/play_install_referrer.dart';
+// import 'package:play_install_referrer/play_install_referrer.dart';
 // import 'package:play_install_referrer/play_install_referrer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -58,22 +59,23 @@ class _SplashScreenState extends State<SplashScreen> {
     String? referralCode;
     // Platform messages may fail, so we use a try/catch PlatformException.
     try {
-      ReferrerDetails referrerDetails =
-          await PlayInstallReferrer.installReferrer;
+      ReferrerDetails referrerDetails = await AndroidPlayInstallReferrer.installReferrer;
 
       referrerDetailsString = referrerDetails.installReferrer.toString();
-
-      final uri = Uri.parse("https://dummy.com/?" + referrerDetailsString);
-      referralCode = uri.queryParameters['referral_code'];
+     
+        final uri = Uri.parse("https://dummy.com/?" +  referrerDetailsString);
+       referralCode = uri.queryParameters['referral_code'];
+        
     } catch (e) {
       referrerDetailsString = 'Failed to get referrer details: $e';
     }
 
+ 
     if (!mounted) return;
 
     setState(() {
-      referCode = referralCode;
-      print('setstate refercode--------$referCode');
+     referCode=referralCode;
+     print('setstate refercode--------$referCode');
     });
   }
 

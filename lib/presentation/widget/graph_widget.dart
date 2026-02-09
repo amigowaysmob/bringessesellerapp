@@ -15,14 +15,14 @@ class SalesGraph extends StatefulWidget {
 class _SalesGraphState extends State<SalesGraph> {
   bool isWeekly = true;
 
-  final List<String> weekDays = [
+  final List<String> weekDays = const [
     'Sun',
     'Mon',
     'Tue',
     'Wed',
     'Thu',
     'Fri',
-    'Sat'
+    'Sat',
   ];
 
   @override
@@ -32,7 +32,7 @@ class _SalesGraphState extends State<SalesGraph> {
   }
 
   void loadGraph() {
-    context.read<RevenueGraphCubit>().login(); // load data from API / Cubit
+    context.read<RevenueGraphCubit>().login();
   }
 
   @override
@@ -40,16 +40,19 @@ class _SalesGraphState extends State<SalesGraph> {
     return BlocConsumer<RevenueGraphCubit, RevenueGraphState>(
       listener: (context, state) {},
       builder: (context, state) {
-// Use model data if available, else fallback to empty
         final dashboardData = state.revenueGraphResModel;
-        final List<double> weeklyData = dashboardData?.revenueGraph?.week
-                ?.map((e) => e.amount?.toDouble() ?? 0)
-                .toList() ??
-            List.filled(7, 0); // fallback 0 for 7 days
-        final List<double> monthlyData = dashboardData?.revenueGraph?.month
-                ?.map((e) => e.amount?.toDouble() ?? 0)
-                .toList() ??
-            List.filled(31, 0); // fallback 0 for 31 days
+
+        final List<double> weeklyData =
+            dashboardData?.revenueGraph?.week
+                    ?.map((e) => e.amount?.toDouble() ?? 0)
+                    .toList() ??
+                List.filled(7, 0);
+
+        final List<double> monthlyData =
+            dashboardData?.revenueGraph?.month
+                    ?.map((e) => e.amount?.toDouble() ?? 0)
+                    .toList() ??
+                List.filled(31, 0);
 
         final data = isWeekly ? weeklyData : monthlyData;
 
@@ -73,13 +76,13 @@ class _SalesGraphState extends State<SalesGraph> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ChoiceChip(
-                    label: const Text("Weekly"),
+                    label: const Text('Weekly'),
                     selected: isWeekly,
                     onSelected: (_) => setState(() => isWeekly = true),
                   ),
                   SizedBox(width: 10.w),
                   ChoiceChip(
-                    label: const Text("Monthly"),
+                    label: const Text('Monthly'),
                     selected: !isWeekly,
                     onSelected: (_) => setState(() => isWeekly = false),
                   ),
@@ -102,9 +105,8 @@ class _SalesGraphState extends State<SalesGraph> {
                                   weekDays[value.toInt()],
                                   style: const TextStyle(fontSize: 10),
                                 );
-                              } else {
-                                return const SizedBox.shrink();
                               }
+                              return const SizedBox.shrink();
                             } else {
                               return Text(
                                 '${value.toInt() + 1}',
@@ -114,12 +116,14 @@ class _SalesGraphState extends State<SalesGraph> {
                           },
                         ),
                       ),
-                      leftTitles: const AxisTitles(
-                        sideTitles:
-                            SideTitles(showTitles: true, reservedSize: 32),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 32,
+                        ),
                       ),
                     ),
-                    gridData: const FlGridData(show: true),
+                    gridData:  FlGridData(show: true),
                     borderData: FlBorderData(show: false),
                     lineBarsData: [
                       LineChartBarData(
@@ -134,7 +138,7 @@ class _SalesGraphState extends State<SalesGraph> {
                           show: true,
                           color: Colors.blueAccent.withOpacity(0.2),
                         ),
-                        dotData: const FlDotData(show: true),
+                        dotData:  FlDotData(show: true),
                       ),
                     ],
                   ),

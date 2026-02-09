@@ -8,4 +8,11 @@ class DefaultFirebaseOptions {
     projectId: "bringessedeliverypartner",
     storageBucket: "bringessedeliverypartner.firebasestorage.app",
   );
-}
+    static const FirebaseOptions iOS = FirebaseOptions(
+    apiKey: "AIzaSyD6eckEz83AaLIOfd74mH_MbOC7dZqUjq0",
+    appId: "1:989733009995:ios:81ba8aeba2be28e9996bce", 
+    messagingSenderId: "989733009995",
+    projectId: "bringessedeliverypartner",
+    storageBucket: "bringessedeliverypartner.firebasestorage.app",
+  );
+} 

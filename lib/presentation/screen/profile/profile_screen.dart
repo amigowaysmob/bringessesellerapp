@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:bringessesellerapp/config/constant/contsant.dart';
 import 'package:bringessesellerapp/config/constant/sharedpreference_helper.dart';
 import 'package:bringessesellerapp/config/constant/themecubit/theme_cubit.dart';
 import 'package:bringessesellerapp/config/themes.dart';
 import 'package:bringessesellerapp/model/request/edit_profile_req_model.dart';
 import 'package:bringessesellerapp/model/request/send_otp_req_model.dart';
+import 'package:bringessesellerapp/presentation/screen/profile/account_deletion.dart';
 import 'package:bringessesellerapp/presentation/screen/profile/bloc/edit_profile_cubit.dart';
 import 'package:bringessesellerapp/presentation/screen/profile/bloc/my_subscription_plan_cubit.dart';
 import 'package:bringessesellerapp/presentation/screen/profile/bloc/my_subscription_plan_state.dart';
@@ -395,10 +398,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
 
-                    // Settings
+                   
                     CustomCard(
                       child: Column(
                         children: [
+                           if(Platform.isAndroid)
                           CustomListTile(
                             title: "My Plan",
                             leadingIcon: Icons.workspace_premium_outlined,
@@ -583,6 +587,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             title: "Logout",
                             leadingIcon: Icons.exit_to_app_outlined,
                             trailing: const Icon(Icons.arrow_forward_ios),
+                          ),
+                           CustomListTile(
+                            onTap: () {
+                             Navigator.push(context, MaterialPageRoute(builder:  (context) => DeleteAccountScreen(),));
+                            },
+                            title: "Delete Account",
+                            leadingIcon: Icons.exit_to_app_outlined,
+                            trailing: const Icon(Icons.delete_outline_sharp),
                           ),
                         ],
                       ),

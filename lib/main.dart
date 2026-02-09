@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bringessesellerapp/config/constant/api_constant.dart';
 import 'package:bringessesellerapp/config/constant/sharedpreference_helper.dart';
 import 'package:bringessesellerapp/config/constant/themecubit/theme_cubit.dart';
@@ -74,10 +76,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 
   print("Handling a background message: ${message.messageId}");
-  await NotificationService().showBackgroundNotification(
-    message.data['scope'] ?? 'Notification',
-    message.data['message'] ?? '',
-  );
+  // await NotificationService().showBackgroundNotification(
+  //   message.data['scope'] ?? 'Notification',
+  //   message.data['message'] ?? '',
+  // );
 }
 
 void main() async {
@@ -86,17 +88,21 @@ void main() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.android,
+    options: Platform.isIOS
+    ?
+    DefaultFirebaseOptions.iOS
+    : DefaultFirebaseOptions.android,
   );
 
   WidgetsBinding.instance.addObserver(AppLifecycleObserver());
 
-  await NotificationService().init();
+  await NotificationService().setupFlutterNotifications();;
 
-  bool granted = await LocationPermissionHelper.isLocationGranted();
-  if (!granted) {
-    await LocationPermissionHelper.requestLocationPermission();
-  }
+  // bool granted = await LocationPermissionHelper.isLocationGranted();
+  // if (!granted) {
+   
+  //   await LocationPermissionHelper.requestLocationPermission();
+  // }
 
   runApp(MyApp());
 }
@@ -313,12 +319,12 @@ class MyApp extends StatelessWidget {
     );
   }
 
-  locationPermission() async {
-    bool granted = await LocationPermissionHelper.isLocationGranted();
-    if (!granted) {
-      await LocationPermissionHelper.requestLocationPermission();
-    }
-  }
+  // locationPermission() async {
+  //   bool granted = await LocationPermissionHelper.isLocationGranted();
+  //   if (!granted) {
+  //     await LocationPermissionHelper.requestLocationPermission();
+  //   }
+  // }
 }
 
 // ---------- Logger Interceptor ----------

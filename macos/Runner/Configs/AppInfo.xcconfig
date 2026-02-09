@@ -8,7 +8,7 @@
 PRODUCT_NAME = bringessesellerapp
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.app.bringessesellerapp
+PRODUCT_BUNDLE_IDENTIFIER = bringesseseller
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.

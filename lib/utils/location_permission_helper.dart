@@ -4,13 +4,14 @@ class LocationPermissionHelper {
   /// Request location permission (fine location)
   static Future<void> requestLocationPermission() async {
     var status = await Permission.location.status;
-
+ print("sldjnsasdasd$status");
     if (status.isDenied) {
       // Ask user for permission
       status = await Permission.location.request();
     }
 
     if (status.isPermanentlyDenied) {
+      print("sldjns$status");
       // Open app settings if permanently denied
       await openAppSettings();
     }
